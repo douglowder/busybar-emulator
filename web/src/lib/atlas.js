@@ -6,6 +6,7 @@ export const ATLAS_KEY = {
   medium: "normal", big: "extra_large",   // legacy aliases
 };
 
+const cache = new Map();
 let _atlas = null;
 let _loading = null;
 export function loadAtlas() {
@@ -14,8 +15,9 @@ export function loadAtlas() {
   return _loading;
 }
 export function getAtlas() { return _atlas; }
+// The server has no fetch of its own files, so it passes the parsed atlas in.
+export function setAtlas(a) { _atlas = a; _loading = Promise.resolve(a); cache.clear(); }
 
-const cache = new Map();
 // -> { w, h, mask: Uint8Array (1 = lit), adv } in LED pixels, or null until loaded.
 // Firmware-true vertical metrics per device font (from busy-app/busybar-firmware @1.1.1,
 // where each .font is converted with --range 0-65535). Our atlas is baked ASCII-only, so

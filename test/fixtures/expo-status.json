@@ -1,0 +1,61 @@
+{
+  "captured": "2026-12-26, BUSY Bar api_semver 29.1.0",
+  "draws": [
+    {
+      "application_name": "app.douglowder.expo_status",
+      "priority": 50,
+      "elements": [
+        {
+          "type": "xpmbitmap",
+          "id": "icon",
+          "data": "! XPM2\n11 11 2 1\n. c none\n# c #FFFFFF\n.....#.....\n....###....\n...#####...\n...##.##...\n..###.###..\n..##...##..\n.###...###.\n.##.....##.\n###.....###\n##.......##\n...........",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "text": "EAS",
+          "font": "small",
+          "color": "#FFFFFFFF",
+          "x": 12,
+          "y": 0
+        },
+        {
+          "type": "text",
+          "id": "percent",
+          "text": "...",
+          "font": "small",
+          "color": "#808080FF",
+          "x": 72,
+          "y": 0,
+          "align": "top_right"
+        }
+      ]
+    },
+    {
+      "application_name": "app.douglowder.expo_status",
+      "priority": 50,
+      "elements": [
+        {
+          "type": "text",
+          "id": "percent",
+          "text": "100%",
+          "font": "small",
+          "color": "#FFFFFFFF",
+          "x": 72,
+          "y": 0,
+          "align": "top_right"
+        },
+        {
+          "type": "xpmbitmap",
+          "id": "bars",
+          "data": "! XPM2\n60 8 1 1\na c #2fcc66\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "x": 12,
+          "y": 8
+        }
+      ]
+    }
+  ],
+  "bar": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAA////////AAAAAAAAAAAA////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AAAAAAAA////AAAAAAAAAAAA////AAAAAAAA////AAAAAAAA////AAAAAAAAAAAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAA////AAAAAAAA////AAAA////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////AAAA////AAAA////AAAA////AAAA////AAAAAAAAAAAA////AAAAAAAAAAAAAAAAAAAAAAAA////////////AAAAAAAAAAAAAAAAAAAA////////////AAAAAAAA////////////////AAAAAAAA////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AAAA////AAAA////AAAA////AAAA////AAAAAAAA////AAAAAAAAAAAAAAAAAAAAAAAA////////////////////AAAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAA////AAAAAAAA////AAAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AAAA////AAAA////AAAA////AAAA////AAAA////AAAAAAAA////AAAAAAAAAAAAAAAA////////AAAA////////AAAAAAAAAAAAAAAA////////////////AAAA////AAAAAAAA////AAAA////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AAAAAAAA////AAAAAAAAAAAA////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////AAAA////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////AAAAAAAAAAAA////////AAAAAAAAAAAAZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvAAAA////////////AAAAAAAAAAAA////////////AAAAAAAAZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvAAAA////////AAAAAAAAAAAAAAAAAAAA////////AAAAAAAAZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswv////////////AAAAAAAAAAAAAAAAAAAA////////////AAAAZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswv////////AAAAAAAAAAAAAAAAAAAAAAAAAAAA////////AAAAZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswvZswv"
+}

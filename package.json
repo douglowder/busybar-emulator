@@ -4,7 +4,8 @@
   "description": "Local emulator of the Flipper BUSY Bar: mock HTTP API + live LED display",
   "type": "commonjs",
   "scripts": {
-    "start": "node server.js"
+    "start": "node --experimental-vm-modules --no-warnings=ExperimentalWarning server.js",
+    "test": "node --test test/*.test.mjs"
   },
   "license": "MIT"
 }

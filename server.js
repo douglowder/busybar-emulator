@@ -13,6 +13,11 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { createStatusWs, encodeInputKey } = require("./status_ws");
+// The browser renderer's frame drawing, loaded as ES modules (require(esm), Node 22.12+).
+const { createFrame, W: SCREEN_W, H: SCREEN_H } = require("./web/src/lib/frame.js");
+const { setAtlas } = require("./web/src/lib/atlas.js");
+const { createAppStore, AppError, MAX_PACKAGE } = require("./app_store");
+const { createAppRunner } = require("./app_runner");
 
 const PORT = process.env.PORT ? Number(process.env.PORT) : 8080;
 // Loopback only by default: installed apps run code from request bodies.
@@ -22,7 +27,8 @@ const PUBLIC = path.join(__dirname, "public");
 const DIST = path.join(__dirname, "web", "dist");   // built Vue app
 const ANIM_DIR = path.join(PUBLIC, "animations");
 const SOUNDS_DIR = path.join(PUBLIC, "sounds");
-const API_SEMVER = "25.0.0";
+// The firmware this emulator is checked against (a BUSY Bar on api_semver 29.1.0, 2026-12-26).
+const API_SEMVER = "29.1.0";
 
 /* --------------------------- animation manifest -------------------------- */
 function scanAnimations() {
@@ -63,7 +69,7 @@ function scanSounds() {
 const SOUNDS = scanSounds();
 
 /* ---------------------------- persistence -------------------------------- */
-const DATA_DIR = path.join(__dirname, ".data");
+const DATA_DIR = process.env.BUSY_DATA_DIR ? path.resolve(process.env.BUSY_DATA_DIR) : path.join(__dirname, ".data");
 const STATE_FILE = path.join(DATA_DIR, "state.json");
 let _saveTimer = null;
 function saveState() {
@@ -111,7 +117,43 @@ const state = {
   http_token: "",                                     // UI-set password (X-API-Token) for non-localhost callers; env BUSY_API_TOKEN wins
 };
 loadState(state);
+const apps = createAppStore({ dataDir: DATA_DIR, apiSemver: API_SEMVER });
+// Releases an app's elements and, if it owns the screen, the screen (DELETE /api/display/draw?application_name=).
+function clearAppFrame(app) {
+  delete state.appElements[app];
+  if (state.frame.application_name === app) setFrame({ application_name: null, elements: [], ts: frameSeq++, priority: 0 });
+}
+const runner = createAppRunner({
+  store: apps, dataDir: DATA_DIR,
+  // Where an app's http://localhost calls go: this server, over loopback when it listens on every address.
+  deviceBase: () => `http://${HOST === "0.0.0.0" || HOST === "::" ? "127.0.0.1" : HOST}:${PORT}`,
+  log: (msg) => { logCall("APP", "", msg); broadcast(); },
+  onExit: (id) => { clearAppFrame(id); broadcast(); },
+});
 let frameSeq = 1;
+// Server time of the last frame change, for element timeouts in /api/screen.
+let frameAt = Date.now() / 1000;
+function setFrame(frame) { state.frame = frame; frameAt = Date.now() / 1000; }
+
+/* ------------------------------ /api/screen ------------------------------ */
+setAtlas(JSON.parse(fs.readFileSync(path.join(PUBLIC, "fonts", "font-atlas.json"), "utf8")));
+const screen = createFrame();
+let screenAt = 0;
+// The front display as the firmware serves it: SCREEN_W×SCREEN_H pixels, BGR, base64.
+// Images and animations need decoders the server does not have, so they stay blank.
+function screenBase64() {
+  const t = Date.now() / 1000, dt = screenAt ? Math.min(1, t - screenAt) : 0;
+  screenAt = t;
+  screen.clear();
+  screen.drawFrame(state.frame.elements || [], { t, dt, stamp: frameAt, appName: state.frame.application_name });
+  const out = Buffer.alloc(SCREEN_W * SCREEN_H * 3);
+  for (let i = 0; i < SCREEN_W * SCREEN_H; i++) {
+    out[i * 3] = Math.round(screen.buf[i * 3 + 2]);
+    out[i * 3 + 1] = Math.round(screen.buf[i * 3 + 1]);
+    out[i * 3 + 2] = Math.round(screen.buf[i * 3]);
+  }
+  return out.toString("base64");
+}
 
 /* --------------------------- scenario simulator -------------------------- */
 // Emulator-only fault injection. Ephemeral by design: never persisted.
@@ -136,7 +178,7 @@ function drawFrame(appName, elements, priority) {
     const sameApp = appName === state.frame.application_name;
     if (sameApp ? priority < state.frame.priority : priority <= state.frame.priority) return false;
   }
-  state.frame = { application_name: appName, elements, ts: frameSeq++, priority };
+  setFrame({ application_name: appName, elements, ts: frameSeq++, priority });
   return true;
 }
 
@@ -494,10 +536,10 @@ function send(res, code, obj, headers) {
 }
 function ok(res, extra) { send(res, 200, Object.assign({ result: "OK" }, extra || {})); }
 function fail(res, code, msg) { send(res, code, { error: msg, code }); }
-function readBody(req) {
+function readBody(req, limit = 8 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = []; let size = 0;
-    req.on("data", (c) => { size += c.length; if (size > 8 * 1024 * 1024) { reject(new Error("payload too large")); req.destroy(); } chunks.push(c); });
+    req.on("data", (c) => { size += c.length; if (size > limit) { reject(new Error("payload too large")); req.destroy(); } chunks.push(c); });
     req.on("end", () => resolve(Buffer.concat(chunks)));
     req.on("error", reject);
   });
@@ -589,12 +631,12 @@ const server = http.createServer(async (req, res) => {
     if (!a) return fail(res, 404, "asset not found");
     res.writeHead(200, Object.assign({ "Content-Type": a.type || "application/octet-stream" }, CORS)); return res.end(a.buf);
   }
-  // API-version gate (real device: 405 if X-API-Sem-Ver major != 25), version/access/transport exempt
+  // API-version gate (real device: 405 if X-API-Sem-Ver major differs from its own), version/access/transport exempt
   const sv = req.headers["x-api-sem-ver"];
   if (sv && !/\/api\/(version|access|transport)/.test(p)) {
     const major = String(sv).split(".")[0];
     if (!/^\d+$/.test(major)) return fail(res, 400, "bad X-API-Sem-Ver");
-    if (major !== "25") return fail(res, 405, "Incompatible API version");
+    if (major !== API_SEMVER.split(".")[0]) return fail(res, 405, "Incompatible API version");
   }
   // Emulated "HTTP API access over Wi-Fi" switch: when off, block the device API
   // for non-localhost callers (localhost/USB and emulator-only routes stay reachable).
@@ -641,10 +683,48 @@ const server = http.createServer(async (req, res) => {
       if (app) delete state.appElements[app];   // release this app's accumulated set
       else state.appElements = {};              // no app → clear every app's set
       if (!app || state.frame.application_name === app || !state.frame.elements.length) {
-        state.frame = { application_name: null, elements: [], ts: frameSeq++, priority: 0 };
+        setFrame({ application_name: null, elements: [], ts: frameSeq++, priority: 0 });
       }
       mirrorDisplay("DELETE", "/api/display/draw", { query: app ? { application_name: app } : null });
       logCall("DELETE", p, app || "all"); broadcast(); return ok(res);
+    }
+    /* ---- apps (firmware api_apps: /openapi.yaml on the bar) ---- */
+    if (p.startsWith("/api/apps")) {
+      try {
+        if (p === "/api/apps/stage" && method === "POST") {
+          if (!isLocal(req)) return fail(res, 403, "Forbidden: local only");
+          const body = await readBody(req, MAX_PACKAGE + 1);
+          const out = apps.stage(body);
+          logCall("POST", p, `${out.staged.id} v${out.staged.version}`); return send(res, 200, out);
+        }
+        if (p === "/api/apps/install" && method === "POST") {
+          if (!isLocal(req)) return fail(res, 403, "Forbidden: local only");
+          const m = apps.install(q.install_key);
+          logCall("POST", p, m.id); return ok(res);
+        }
+        if (p === "/api/apps/list" && method === "GET") { logCall("GET", p); return send(res, 200, { apps: apps.list() }); }
+        if (p === "/api/apps/launch" && method === "POST") { await runner.launch(q.app_id); logCall("POST", p, q.app_id); return ok(res); }
+        if (p === "/api/apps/quit" && method === "POST") { runner.quit(); logCall("POST", p); return ok(res); }
+        if (p === "/api/apps/running" && method === "GET") {
+          const id = runner.running();
+          return id ? send(res, 200, { app_id: id }) : send(res, 404, { error: "App is not running" });
+        }
+        if (p === "/api/apps" && method === "DELETE") { apps.requireApp(q.app_id); runner.stopIfRunning(q.app_id); apps.remove(q.app_id); logCall("DELETE", p, q.app_id); return ok(res); }
+        if (p === "/api/apps/settings") {
+          if (method === "GET") { logCall("GET", p, q.app_id); return send(res, 200, apps.getSettings(q.app_id)); }
+          if (method === "PUT") { apps.putSettings(q.app_id, await readJson(req)); logCall("PUT", p, q.app_id); return ok(res); }
+          if (method === "DELETE") { apps.resetSettings(q.app_id); logCall("DELETE", p, q.app_id); return ok(res); }
+        }
+      } catch (err) {
+        if (err instanceof AppError) logCall(method, p, err.detail);
+        if (err instanceof AppError) return send(res, err.status, Object.assign({ error: err.message }, err.errorCode ? { error_code: err.errorCode } : {}));
+        if (err.message === "payload too large") return send(res, 413, { error: "Application package too large" });
+        throw err;
+      }
+    }
+    if (p === "/api/screen" && method === "GET") {
+      if ((q.display || "0") !== "0") return fail(res, 400, "Bad request: only display=0 is emulated");
+      res.writeHead(200, { "Content-Type": "image/bmp" }); return res.end(screenBase64());
     }
     if (p === "/api/display/brightness") {
       if (method === "GET") { logCall("GET", p); return send(res, 200, { value: state.brightness === "auto" ? "auto" : String(state.brightness) }); }
@@ -772,6 +852,7 @@ const server = http.createServer(async (req, res) => {
       emit("input", { key: q.key });                          // web UI feedback (SSE)
       const frames = encodeInputKey(q.key);                   // deliver to a running app (WS protobuf)
       if (frames) for (const f of frames) statusWs.broadcast(f);
+      runner.input(q.key, "short");                            // deliver to an installed app run here (listen("input"))
       return ok(res);
     }
     if (p === "/api/log_dump" && method === "POST") { logCall("POST", p, q.filename || ""); return ok(res, { path: `/ext/logs/${q.filename || "dump"}.txt` }); }
@@ -821,14 +902,14 @@ const server = http.createServer(async (req, res) => {
       if (!drawFrame(STEAL_APP, elements, priority)) return fail(res, 409, "Not drawn due to low priority");
       clearTimeout(stealTimer); stealTimer = null;
       if (duration != null) {
-        stealTimer = setTimeout(() => { stealTimer = null; if (state.frame.application_name === STEAL_APP) { state.frame = { application_name: null, elements: [], ts: frameSeq++, priority: 0 }; broadcast(); } }, duration);
+        stealTimer = setTimeout(() => { stealTimer = null; if (state.frame.application_name === STEAL_APP) { setFrame({ application_name: null, elements: [], ts: frameSeq++, priority: 0 }); broadcast(); } }, duration);
       }
       logCall("POST", p, `pri ${priority}${duration ? ` · ${duration}ms` : ""}`); broadcast(); return ok(res, { priority });
     }
     if (p === "/api/_scenario/reset" && method === "POST") {
       clearTimeout(offlineTimer); offlineTimer = null; scenario.offline_until = 0;
       clearTimeout(stealTimer); stealTimer = null;
-      if (state.frame.application_name === STEAL_APP) { state.frame = { application_name: null, elements: [], ts: frameSeq++, priority: 0 }; }
+      if (state.frame.application_name === STEAL_APP) { setFrame({ application_name: null, elements: [], ts: frameSeq++, priority: 0 }); }
       scenario.power_state = "discharging"; state.battery_charge = 100;
       logCall("POST", p, "reset"); broadcast(); return ok(res);
     }
