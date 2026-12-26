@@ -15,6 +15,8 @@ const path = require("path");
 const { createStatusWs, encodeInputKey } = require("./status_ws");
 
 const PORT = process.env.PORT ? Number(process.env.PORT) : 8080;
+// Loopback only by default: installed apps run code from request bodies.
+const HOST = process.env.HOST || "127.0.0.1";
 const TOKEN = process.env.BUSY_API_TOKEN || null;
 const PUBLIC = path.join(__dirname, "public");
 const DIST = path.join(__dirname, "web", "dist");   // built Vue app
@@ -883,8 +885,8 @@ const server = http.createServer(async (req, res) => {
 // Device→app status stream: apps open this WebSocket for input events.
 server.on("upgrade", (req, socket) => statusWs.handleUpgrade(req, socket));
 
-server.listen(PORT, () => {
-  console.log(`\n  BUSY Bar emulator running`);
+server.listen(PORT, HOST, () => {
+  console.log(`\n  BUSY Bar emulator running on ${HOST}:${PORT}`);
   console.log(`  ├─ display : http://127.0.0.1:${PORT}/`);
   console.log(`  ├─ API base: http://127.0.0.1:${PORT}/api  (api_semver ${API_SEMVER})`);
   console.log(`  ├─ status  : ws://127.0.0.1:${PORT}/api/status/ws  (input events)`);

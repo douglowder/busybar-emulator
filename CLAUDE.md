@@ -22,7 +22,7 @@ npm --prefix web run dev          # Vite on :5173, proxies /api,/events,/animati
 
 - Drive the device by opening http://127.0.0.1:8080 (the WYSIWYG draw tool) or by pointing any BUSY Bar app at the host over the HTTP API. Apps are not bundled here; they live in the community gallery / busybar-manager and target the emulator exactly as they would real hardware (just swap the host).
 
-- Env: `PORT` (default 8080), `BUSY_API_TOKEN` (when set, enforces `X-API-Token` for **non-localhost** callers only; localhost is always allowed).
+- Env: `PORT` (default 8080), `HOST` (default `127.0.0.1`; set `0.0.0.0` to take requests from the network), `BUSY_API_TOKEN` (when set, enforces `X-API-Token` for **non-localhost** callers only; localhost is always allowed).
 - There is no test suite and no linter configured. `npm start` is the only npm script at the repo root.
 
 ## Architecture

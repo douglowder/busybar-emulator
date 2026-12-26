@@ -47,6 +47,8 @@ node server.js
 # → http://127.0.0.1:8080
 ```
 
+The server listens on `127.0.0.1` only. To reach it from another device, start it with `HOST=0.0.0.0 node server.js`.
+
 Then open **http://127.0.0.1:8080** and drive it: draw on the LEDs with the WYSIWYG **Draw tool**, hit the HTTP API directly, or run apps with **[busybar-manager](https://github.com/maxswinkels/busybar-manager)** (or any BUSY Bar app) pointed at the host.
 
 > [!TIP]
