@@ -35,8 +35,9 @@ async function until(check, ms = 2000) {
 
 test("an app draws, and Back quits it and frees the screen", async () => {
   await install("app.test.back", `
-await draw("HI");
-const unbind = listen("input", (e) => { if (e.key === "back" && e.action === "short") unbind(); });`);
+draw("HI").then(() => {
+  const unbind = listen("input", (e) => { if (e.key === "back" && e.action === "short") unbind(); });
+});`);
   assert.equal((await post("/api/apps/launch?app_id=app.test.back")).status, 200);
   assert.ok(await until(async () => (await litPixels()) > 0), "the app drew");
   assert.equal(await running(), "app.test.back");
@@ -93,4 +94,44 @@ test("a new launch replaces the running app, and uninstall stops it", async () =
   assert.equal(await running(), "app.test.two");
   assert.equal((await fetch(`${server.base}/api/apps?app_id=app.test.two`, { method: "DELETE" })).status, 200);
   assert.equal(await running(), null);
+});
+
+test("the context follows the bar's runtime where it differs from Node", async () => {
+  await install("app.test.bar", `
+const seen = [];
+const tryIt = (fn) => { try { return String(fn()); } catch (err) { return err.name + ": " + err.message; } };
+for (const name of ["Settings", "queueMicrotask", "URLSearchParams", "TextEncoder", "AbortSignal", "Blob", "Intl", "Reflect"]) seen.push(name + "=" + typeof globalThis[name]);
+seen.push("findLast=" + typeof [].findLast, "groupBy=" + typeof Object.groupBy, "debug=" + typeof console.debug);
+seen.push("id=" + typeof setTimeout(() => {}, 1));
+seen.push("noDelay=" + tryIt(() => setTimeout(() => {})));
+seen.push("extraArg=" + tryIt(() => setTimeout(() => {}, 1, "x")));
+seen.push("abort=" + tryIt(() => new AbortController().abort()));
+seen.push("searchParams=" + typeof new URL("http://localhost/?a=1").searchParams);
+seen.push("listen=" + tryIt(() => listen("nothing", () => {})));
+seen.push("number=" + (1234.5).toLocaleString());
+seen.push("date=" + new Date(0).toLocaleDateString());
+fetch("http://localhost/api/apps/running").then((r) => { seen.push("running=" + r.status); return fetch("http://localhost/api/nothing-here"); })
+  .then((r) => { seen.push("unknown=" + r.status); return fetch("http://localhost/api/version"); })
+  .then((r) => { seen.push("version=" + r.status); localStorage.setItem("seen", seen.join(",")); });`);
+  await post("/api/apps/launch?app_id=app.test.bar");
+  assert.ok(await until(async () => (await running()) === null));
+  assert.deepEqual(stored("app.test.bar").seen.split(","), [
+    "Settings=undefined", "queueMicrotask=undefined", "URLSearchParams=undefined", "TextEncoder=undefined",
+    "AbortSignal=undefined", "Blob=undefined", "Intl=undefined", "Reflect=undefined",
+    "findLast=undefined", "groupBy=undefined", "debug=undefined", "id=number",
+    "noDelay=Error: Wrong argument count", "extraArg=Error: Wrong argument count",
+    "abort=TypeError: (intermediate value).abort is not a function", "searchParams=undefined",
+    "listen=TypeError: Unknown event type", "number=1234.5", "date=Thu Jan 01 1970",
+    "running=403", "unknown=403", "version=200",
+  ]);
+});
+
+test("an app with top-level await fails to start but is reported as running, as on the bar", async () => {
+  await install("app.test.tla", `await Promise.resolve(); localStorage.setItem("ran", "yes");`);
+  assert.equal((await post("/api/apps/launch?app_id=app.test.tla")).status, 200);
+  await sleep(100);
+  assert.equal(await running(), "app.test.tla");
+  assert.match(server.output.join(""), /Await expression is not allowed here/);
+  assert.throws(() => stored("app.test.tla"));
+  assert.equal((await post("/api/apps/quit")).status, 200);
 });

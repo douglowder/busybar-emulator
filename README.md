@@ -65,6 +65,8 @@ busy-cli app run <app id> --addr 127.0.0.1:8080
 
 The app's `console` output goes to the emulator's terminal, the device buttons reach it as input, and `GET /api/screen?display=0` returns the front display as the bar serves it. Start the emulator with `npm start`, which passes the Node flag the app runner needs.
 
+The app runs with the bar's runtime rules, not Node's, so code that fails on the bar fails here too. For example, top-level `await` stops the app from starting, a timer takes exactly two arguments, and `Intl`, `queueMicrotask` and `TextEncoder` do not exist.
+
 ## Community apps
 
 Built something cool? Share it in the [community gallery](https://maxswinkels.github.io/busybar-apps/), and browse what others made. Submit your own via pull request to [busybar-apps](https://github.com/maxswinkels/busybar-apps).

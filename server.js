@@ -545,6 +545,8 @@ function readBody(req, limit = 8 * 1024 * 1024) {
   });
 }
 async function readJson(req) { const b = await readBody(req); return b.length ? JSON.parse(b.toString("utf8")) : {}; }
+// GET routes the bar refuses an app with 403; checked against api_semver 29.1.0.
+const APP_FORBIDDEN = ["/api/account", "/api/apps/list", "/api/apps/running", "/api/apps/queue", "/api/ble/status", "/api/access/tokens", "/api/smart_home", "/api/screen", "/api/update", "/api/wifi/networks"];
 function isLocal(req) { const a = req.socket.remoteAddress || ""; return a === "::1" || a.includes("127.0.0.1"); }
 // Env BUSY_API_TOKEN wins (immutable); otherwise the UI-set password applies.
 function effectiveToken() { return TOKEN || state.http_token || ""; }
@@ -601,6 +603,11 @@ const server = http.createServer(async (req, res) => {
   // scenario: simulated USB/Wi-Fi drop — non-emulator API traffic (incl. preflights) gets a dead socket (ECONNRESET)
   if (scenario.offline_until > Date.now() && p.startsWith("/api/") && !p.startsWith("/api/_")) { req.socket.destroy(); return; }
   if (method === "OPTIONS") { send(res, 204, {}); return; }
+
+  // Calls from an installed app carry `x-busybar-fetch: js`, as on the bar, which
+  // answers 403 to these routes, and to unknown ones, when an app calls them.
+  const fromApp = isLocal(req) && req.headers["x-busybar-fetch"] === "js";
+  if (fromApp && method === "GET" && APP_FORBIDDEN.some((r) => p === r || p.startsWith(r + "/"))) return send(res, 403, { error: "Forbidden" });
 
   // Web-interface password over Wi-Fi: the device asks for a password to open the
   // web UI when connected via Wi-Fi. Non-localhost requests for the web interface
@@ -959,6 +966,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, await mirrorProbe(host, token));
     }
 
+    if (fromApp) return send(res, 403, { error: "Forbidden" });
     fail(res, 404, `no route for ${method} ${p}`);
   } catch (err) { fail(res, 400, err.message || "bad request"); }
 });
